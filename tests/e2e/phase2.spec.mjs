@@ -113,3 +113,34 @@ test("case-only rename is explicitly blocked without touching source bytes", asy
   await page.check("#controlledWritesInput"); await page.click("#executeButton");
   expect(await page.evaluate(() => window.__fakeDir.contents())).toEqual({ "a.txt": "AAA" });
 });
+
+test("T054: a CSV that cannot be imported leaves the current plan, edits and exclusions untouched", async ({ page }) => {
+  await folder(page, { "a.txt": "AAA", "b.txt": "BBB" });
+  await page.selectOption("#targetSelect", "Affix");
+  await page.fill("#affixTextInput", "z"); await page.click("#addRuleButton");
+  const first = page.locator("#previewBody input[type=text]").first();
+  await first.fill("MANUAL.txt"); await first.press("Tab");
+  const bRow = page.locator("#previewBody tr").filter({ has: page.locator('.diff-cell[title="MockFolder/b.txt"]') });
+  await bRow.locator('input[type="checkbox"]').check();
+  await page.click("#excludeSelectedButton");
+  await expect(bRow.locator(".status-pill")).toHaveText("已排除");
+
+  const header = "SchemaVersion,Format,Action,SourceName,SourcePath,TargetName,TargetFolder,TargetPath";
+  const bad = {
+    "view.csv": [`${header}\n2,spreadsheet-view,Rename,a.txt,MockFolder/a.txt,x.txt,MockFolder,MockFolder/x.txt`, "Spreadsheet view cannot be imported"],
+    "future.csv": [`${header}\n3,raw-plan,Rename,a.txt,MockFolder/a.txt,x.txt,MockFolder,MockFolder/x.txt`, "Unsupported CSV version: 3"]
+  };
+  for (const [name, [csv, message]] of Object.entries(bad)) {
+    await page.setInputFiles("#csvInput", { name, mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await expect(page.locator("#statusText")).toContainText(message);
+    await expect(page.locator("#previewBody tr")).toHaveCount(2);
+    await expect(first).toHaveValue("MANUAL.txt");
+    await expect(bRow.locator(".status-pill")).toHaveText("已排除");
+    await expect(page.locator("#csvBindingPanel")).toBeHidden();
+  }
+
+  const good = `${header}\n2,raw-plan,Rename,a.txt,MockFolder/a.txt,x.txt,MockFolder,MockFolder/x.txt`;
+  await page.setInputFiles("#csvInput", { name: "plan.csv", mimeType: "text/csv", buffer: Buffer.from(good) });
+  await expect(page.locator("#previewBody .status-pill")).toHaveText("需綁定實際檔案");
+  await expect(first).toHaveValue("x.txt");
+});

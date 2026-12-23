@@ -1259,16 +1259,31 @@ async function importCsv() {
     const text = await file.text();
     if (state.busy) return;
     const headers = (parseCsvRecords(text)[0] || []).map((header) => header.trim());
+    const standard = ["Action", "SourceName", "TargetName"].every((field) => headers.includes(field));
+    // Parse a standard file before touching the active plan: an unsupported version or a
+    // spreadsheet view must leave the current rows, edits, exclusions and bindings as they were.
+    const rows = standard ? parseCsvPlan(text, {}) : null;
     state.pendingCsv = text;
     state.csvMappingDirty = true;
     window.clearTimeout(state.livePreviewTimer);
     state.importedPlan = true; state.rowsRevision++;
     state.overrides.clear(); state.excludedRows.clear(); state.selectedRows.clear(); state.rows = [];
     renderCsvMapping(headers);
-    if (["Action", "SourceName", "TargetName"].every((field) => headers.includes(field))) applyCsvImport(false);
+    if (rows) commitCsvRows(rows);
     else { renderPreview(); setStatusKey("phase2.mappingNeeded"); }
   } catch (error) { setStatusKey("status.importFailed", { message: error.message }); }
   finally { els.csvInput.value = ""; }
+}
+
+function parseCsvPlan(text, columnMap) {
+  return parsePreviewCsv(text, { columnMap, collectErrors: true, importedFolderLabel: tKey("folder.imported") });
+}
+
+function commitCsvRows(rows) {
+  state.csvMappingDirty = false;
+  state.rowsRevision++; state.overrides.clear(); state.selectedRows.clear();
+  state.rows = validateForApp(rows);
+  renderPreview(); setStatusKey("review.csvUnbound", { count: rows.length });
 }
 
 function renderCsvMapping(headers) {
@@ -1300,12 +1315,8 @@ function applyCsvImport(mapped) {
     const columnMap = mapped ? Object.fromEntries([...els.csvMappingFields.querySelectorAll("select")].filter((select) => select.value).map((select) => [select.dataset.csvField, select.value])) : {};
     const values = Object.values(columnMap);
     if (new Set(values).size !== values.length) throw codedError("csvInvalid", tKey("phase2.mappingDuplicate"));
-    const rows = parsePreviewCsv(state.pendingCsv, { columnMap, collectErrors: true, importedFolderLabel: tKey("folder.imported") });
-    state.csvMappingDirty = false;
-    state.rowsRevision++; state.overrides.clear(); state.selectedRows.clear();
-    state.rows = validateForApp(rows);
-    renderPreview(); setStatusKey("review.csvUnbound", { count: rows.length });
-  } catch (error) { setStatusKey("status.importFailed", { message: error.message }); }
+    commitCsvRows(parseCsvPlan(state.pendingCsv, columnMap));
+  } catch (error) { renderPreview(); setStatusKey("status.importFailed", { message: error.message }); }
 }
 
 function renderCsvBinding() {
