@@ -19,8 +19,13 @@ export function normalizeRowStatus(row) {
   const text = String(row.status || "");
   return { ...row, statusCode: text.startsWith("Error:") ? "failed" : LABEL_CODES.get(text) || "unknown" };
 }
+// A stored code survives a display-only status (a translated label), but never a
+// later English status that names another code: a row reset to "Binding required"
+// must stop counting as ready even if an older "ready" code was copied along.
 export function statusCode(row) {
-  return row && Object.hasOwn(STATUS_DEFINITIONS, row.statusCode) ? row.statusCode : normalizeRowStatus(row || {}).statusCode;
+  const derived = normalizeRowStatus(row || {}).statusCode;
+  const stored = row && Object.hasOwn(STATUS_DEFINITIONS, row.statusCode) ? row.statusCode : null;
+  return stored && (derived === "unknown" || derived === stored) ? stored : derived;
 }
 export function statusBucket(row) { return STATUS_DEFINITIONS[statusCode(row)][1]; }
 export function isReady(row) { return statusCode(row) === "ready"; }

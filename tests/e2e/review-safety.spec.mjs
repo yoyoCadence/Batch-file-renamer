@@ -198,3 +198,33 @@ test("a second tab cannot start writes while another tab owns the origin lock", 
   await expect.poll(() => page.evaluate(() => window.__fakeDir.names())).toEqual(["za.txt"]);
   await second.close();
 });
+
+test("T053: a bound CSV row reset by a new folder or mode shows as unbound and cannot run", async ({ page }) => {
+  page.on("dialog", (dialog) => dialog.accept());
+  await page.addInitScript(installFakeFileSystem);
+  await page.goto("/index.html");
+  const csv = 'Action,SourceName,SourcePath,TargetName,TargetFolder,TargetPath,Status\nRename,a.txt,MockFolder/a.txt,MANUAL.txt,MockFolder,MockFolder/MANUAL.txt,OK';
+  await page.setInputFiles("#csvInput", { name: "plan.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.click("#pickSourceFolderButton");
+  await page.click("#bindCsvButton");
+  const pill = page.locator("#previewBody .status-pill");
+  await expect(pill).toHaveText("OK");
+  await expect(page.locator("#legendCountOk")).toHaveText("1");
+
+  await page.click("#pickSourceFolderButton");
+  await expect(pill).toHaveText("需綁定實際檔案");
+  await expect(page.locator("#legendCountOk")).toHaveText("0");
+  await expect(page.locator("#legendCountWarn")).toHaveText("1");
+  await page.click(".legend-chip[data-filter='ok']");
+  await expect(page.locator("#previewBody .status-pill")).toHaveCount(0);
+  await page.click(".legend-chip[data-filter='ok']");
+  await page.check("#controlledWritesInput"); await page.click("#executeButton");
+  expect(await page.evaluate(() => window.__fakeDir.contents())).toEqual({ "a.txt": "AAA" });
+
+  await page.click("#bindCsvButton");
+  await expect(pill).toHaveText("OK");
+  await page.locator(".mode-switcher label:has(input[value='copy'])").click();
+  await page.locator(".mode-switcher label:has(input[value='rename'])").click();
+  await expect(pill).toHaveText("需綁定實際檔案");
+  await expect(page.locator("#legendCountOk")).toHaveText("0");
+});

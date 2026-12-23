@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { applyRulesToName, buildPreviewRows, escapeReservedName, isReservedFilename, normalizeRule, parsePreviewCsv, rowsToCsv, traceRulesToName, validateRows, RULE_FIELDS, WINDOWS_RESERVED_NAMES } from "../pwa/assets/rules.js";
 import { CSV_MAX_BYTES, parseCsvRecords } from "../pwa/assets/csv.js";
 import { loadSettings, loadSession, loadRulePresets, saveSettings, saveSession, saveRulePresets, DEFAULT_SETTINGS } from "../pwa/assets/settings.js";
-import { isReady, normalizeRowStatus, statusBucket, statusLabel } from "../pwa/assets/status.js";
+import { isReady, normalizeRowStatus, statusBucket, statusCode, statusLabel } from "../pwa/assets/status.js";
 import { rowCounts } from "../pwa/assets/preview-state.js";
 
 test("rule schemas discard every unrelated hidden field and preserve older valid values", () => {
@@ -138,4 +138,16 @@ test("status codes drive decisions and summary buckets independently of display 
   const caseRow = validateRows([{ ...planRow, targetName: "A.TXT" }])[0];
   assert.equal(caseRow.statusCode, "caseOnly");
   assert.equal(isReady(caseRow), false);
+});
+
+test("a row whose English status changed never keeps an older code (T053)", () => {
+  const ready = normalizeRowStatus({ status: "OK" });
+  const reset = { ...ready, bound: false, status: "Binding required" };
+  assert.equal(statusCode(reset), "binding");
+  assert.equal(isReady(reset), false);
+  assert.equal(statusBucket(reset), "warn");
+  assert.equal(rowCounts([reset]).ok, 0);
+  assert.equal(statusCode({ ...ready, status: "Error: disk" }), "failed");
+  // A translated display string is not a new status, so the stored code still decides.
+  assert.equal(statusCode({ ...ready, status: "可執行" }), "ready");
 });

@@ -26,7 +26,7 @@
 
 PR #21 自動審查於 2026-10-19 18:59（UTC+8）送達，晚於 18:58 合併。以下兩項 P2 尚未修復／結案；本次只讀原始碼核對路徑，尚未建立新的失敗回歸測試。既有 CI 綠燈沒有覆蓋這兩個情境。
 
-- **T053／RV-11 後續：狀態失效。** [審查來源](https://github.com/yoyoCadence/Batch-file-renamer/pull/21#discussion_r4313025825)。`app.js` 的 `resetPreviewRows()` 改成 `Binding required` 卻保留原 `statusCode`，而 `status.js` 的 `statusCode()` 優先使用既有代碼。重現方向：匯入有效 CSV、綁定到 ready，再切來源／輸出資料夾或模式。驗收：badge、摘要、篩選立即顯示待綁定；執行前重驗仍拒絕未綁定列，且原始檔不變。應先寫失敗回歸，再讓每次狀態變更同步代碼，避免為修顯示而放寬執行檢查。
+- **T053／RV-11 後續：狀態失效。（2026-12-23 已修：`statusCode()` 不再沿用與英文狀態不符的舊代碼，重設列一律正規化；切換模式會立即重繪匯入計畫；Node 與 Chromium 回歸已加入。）** [審查來源](https://github.com/yoyoCadence/Batch-file-renamer/pull/21#discussion_r4313025825)。`app.js` 的 `resetPreviewRows()` 改成 `Binding required` 卻保留原 `statusCode`，而 `status.js` 的 `statusCode()` 優先使用既有代碼。重現方向：匯入有效 CSV、綁定到 ready，再切來源／輸出資料夾或模式。驗收：badge、摘要、篩選立即顯示待綁定；執行前重驗仍拒絕未綁定列，且原始檔不變。應先寫失敗回歸，再讓每次狀態變更同步代碼，避免為修顯示而放寬執行檢查。
 - **T054／RV-12 後續：匯入交易邊界。** [審查來源](https://github.com/yoyoCadence/Batch-file-renamer/pull/21#discussion_r4313025834)。`importCsv()` 在 `applyCsvImport()` 語意解析前已清掉 rows／overrides／exclusions；後者捕捉錯誤而未重新渲染。重現方向：先建立含人工改名／排除的計畫，再匯入標準表頭但不支援版本或 `spreadsheet-view` CSV。驗收：失敗保留舊計畫、人工修改、排除與綁定，畫面和 state 一致；新匯入先在暫存資料驗證，成功才一次提交。有效自訂欄位對應及逐列錯誤隔離仍須通過。
 
 使用者要求繼續時，先將 T053 移到 In Progress，完成後處理 T054，再進入 RV-14。這是新增審查的接續建議，沒有開始任何產品修復或 UI 改版。處理審查時核對 thread 是否已有其他修正，避免重複工作。
@@ -45,7 +45,7 @@ RV-14～20 已在任務板拆為 T055～T061，按原始計畫依賴排序；較
 - case-only rename 明示不支援。Node 暫存檔案／fake FS 不等同 Chrome／Edge 原生 picker、sharing、鎖檔或 FSA 語意驗證。
 - handles、人工修改、排除與 recovery journals 都只在記憶體；reload 會遺失。JSON recovery report 不含可執行 handles。
 - 原始 CSV schema 2 精確往返，試算表閱讀版不可回匯。CSV 狀態或顯示路徑不授權寫入，必須綁定實際來源與目錄。
-- 現在 shell cache 為 **v9**。只要改了快取中的 shell 或 import，就要 bump `CACHE_NAME` 並更新相應測試。
+- 現在 shell cache 為 **v10**。只要改了快取中的 shell 或 import，就要 bump `CACHE_NAME` 並更新相應測試。
 - 執行 `npm test`、`npm run test:e2e`；`npm run build` 只是 Node 測試別名。Playwright 預設 port 4187，勿誤用其他 app 的伺服器；長時伺服器需背景啟動並在結束時清理。
 
 目前交接不需要暫存探針、未提交檔案或聊天記憶。歷史 QA 截圖在暫存目錄，未作為可持久取得的證據承諾；後續視覺修改須重新產生並驗證。

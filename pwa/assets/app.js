@@ -315,6 +315,7 @@ function init() {
       state.mode = input.value;
       resetPreviewRows();
       updateMode();
+      renderPreview(); // An imported plan is not rebuilt by the live preview, so show its reset rows now
       schedulePreview();
       setStatusKey("status.modeSelected", { mode: tKey(`mode.${state.mode}`) });
     });
@@ -717,7 +718,7 @@ function updateMode() {
 
 function resetPreviewRows() {
   state.rowsRevision++;
-  if (state.importedPlan) state.rows = state.rows.map((row) => ({ ...row, bound: false, sourceRef: null, targetDirectory: null, status: "Binding required", terminal: false }));
+  if (state.importedPlan) state.rows = state.rows.map((row) => normalizeRowStatus({ ...row, bound: false, sourceRef: null, targetDirectory: null, status: "Binding required", terminal: false }));
   else state.rows = [];
   state.selectedRows.clear();
 }

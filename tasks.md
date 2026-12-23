@@ -6,7 +6,6 @@ Current handoff: [review-handoff.md](docs/review-handoff.md). Phase 0/1 merged i
 
 ## Next
 
-- [ ] T053 / RV-11 follow-up (P2) - Reproduce and fix stale `statusCode` after resetting imported bindings. Check source/output changes and mode switches; badge/count/filter must become unbound immediately and execution must refuse unbound rows. [Review](https://github.com/yoyoCadence/Batch-file-renamer/pull/21#discussion_r4313025825).
 - [ ] T054 / RV-12 follow-up (P2) - Parse invalid CSV into temporary state before replacing the active plan. Unsupported versions and spreadsheet views must preserve rows, overrides, exclusions and bindings with UI/state consistency. Retain valid mapping/record-error behavior. [Review](https://github.com/yoyoCadence/Batch-file-renamer/pull/21#discussion_r4313025834). Do after T053.
 
 ## In Progress
@@ -28,6 +27,8 @@ Current handoff: [review-handoff.md](docs/review-handoff.md). Phase 0/1 merged i
 
 
 ## Done
+
+- [x] T053 / RV-11 follow-up (P2) - `statusCode()` no longer trusts a stored code once the row's English status names another code, and reset imported rows are normalized to `binding`. Switching modes now re-renders an imported plan at once (the live preview skips imported plans). Node regression plus a Chromium case covering folder re-pick, mode switch, the OK filter and execution refusal. Cache v10. Translated display strings still keep their stored code. [Review](https://github.com/yoyoCadence/Batch-file-renamer/pull/21#discussion_r4313025825).
 
 - [x] T052 - Audit and strengthen agent handoff documentation after Phase 2. Archive the exact original review plan, add `docs/review-handoff.md`, record merged PR/CI/Pages results, correct the stale Phase 0/1 next step and expand Phase 3/4 tasks. Record two post-merge P2 findings separately as T053/T054; no runtime changes or Phase 3 work.
 
