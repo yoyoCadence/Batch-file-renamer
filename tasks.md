@@ -6,13 +6,11 @@ Current handoff: [review-handoff.md](docs/review-handoff.md). Phase 0/1 merged i
 
 ## Next
 
-- [ ] T054 / RV-12 follow-up (P2) - Parse invalid CSV into temporary state before replacing the active plan. Unsupported versions and spreadsheet views must preserve rows, overrides, exclusions and bindings with UI/state consistency. Retain valid mapping/record-error behavior. [Review](https://github.com/yoyoCadence/Batch-file-renamer/pull/21#discussion_r4313025834). Do after T053.
-
 ## In Progress
 
 ## Backlog
 
-- [ ] T055 / RV-14 (Phase 3) - Make preview the main workspace, simplify the header, collapse source/rules and clarify primary actions. At 1280/1440 the first screen must show useful populated preview; preserve execution semantics. Start after the Phase 2 follow-ups.
+- [ ] T055 / RV-14 (Phase 3) - Make preview the main workspace, simplify the header, collapse source/rules and clarify primary actions. At 1280/1440 the first screen must show useful populated preview; preserve execution semantics. Start after the Phase 2 follow-ups (T053/T054 done).
 - [ ] T056 / RV-15 (Phase 3) - Add rule editing/copy, natural sort, manual override indicators and conflict-group navigation. Trace must agree with results; sorting/editing must preserve stable IDs, exclusions and overrides. Depends on T055; split into focused PRs.
 - [ ] T057 / RV-16 (Phase 3) - Audit semantic theme tokens/contrast, dialog focus/trap/Escape, keyboard/ARIA and responsive layout. Verify four locales, 1440/1280/1024/768/390/360 and 200% zoom with populated/error/executing/completed states. Depends on T055; split by theme/dialog/layout where needed.
 - [ ] T058 / RV-17 (Phase 3) - Isolate pets from controls, support reduced motion/pause and complete pet i18n. Verify no click interception, Chinese/raw keys in English UI or animation loops after disabling. Depends on T057.
@@ -27,6 +25,8 @@ Current handoff: [review-handoff.md](docs/review-handoff.md). Phase 0/1 merged i
 
 
 ## Done
+
+- [x] T054 / RV-12 follow-up (P2) - A standard-header CSV is parsed before the active plan is replaced, so an unsupported version or a spreadsheet view leaves rows, manual edits, exclusions and bindings as they were. A failed mapped apply re-renders so UI and state agree. Custom-header files still wait for explicit mapping, and valid mapping/record-error behavior is unchanged. Chromium regression in `tests/e2e/phase2.spec.mjs`. Cache v11. [Review](https://github.com/yoyoCadence/Batch-file-renamer/pull/21#discussion_r4313025834).
 
 - [x] T053 / RV-11 follow-up (P2) - `statusCode()` no longer trusts a stored code once the row's English status names another code, and reset imported rows are normalized to `binding`. Switching modes now re-renders an imported plan at once (the live preview skips imported plans). Node regression plus a Chromium case covering folder re-pick, mode switch, the OK filter and execution refusal. Cache v10. Translated display strings still keep their stored code. [Review](https://github.com/yoyoCadence/Batch-file-renamer/pull/21#discussion_r4313025825).
 
