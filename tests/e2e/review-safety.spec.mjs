@@ -218,8 +218,10 @@ test("T053: a bound CSV row reset by a new folder or mode shows as unbound and c
   await page.click(".legend-chip[data-filter='ok']");
   await expect(page.locator("#previewBody .status-pill")).toHaveCount(0);
   await page.click(".legend-chip[data-filter='ok']");
+  const before = await page.evaluate(() => window.__fakeDir.contents());
+  expect(before).toHaveProperty("a.txt");
   await page.check("#controlledWritesInput"); await page.click("#executeButton");
-  expect(await page.evaluate(() => window.__fakeDir.contents())).toEqual({ "a.txt": "AAA" });
+  expect(await page.evaluate(() => window.__fakeDir.contents())).toEqual(before);
 
   await page.click("#bindCsvButton");
   await expect(pill).toHaveText("OK");
