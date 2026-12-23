@@ -2,7 +2,7 @@
 // with no revalidation, so a returning user keeps serving the old app.js until a byte change
 // in THIS file makes the browser install a new worker. Shipping app changes without bumping
 // the version means nobody who has already opened the app ever sees them.
-const CACHE_NAME = "batch-file-renamer-v9";
+const CACHE_NAME = "batch-file-renamer-v10";
 const CACHE_NAMESPACE = `batch-file-renamer:${encodeURIComponent(new URL(self.registration.scope).pathname)}:`;
 const CACHE_KEY = `${CACHE_NAMESPACE}${CACHE_NAME}`;
 const APP_SHELL = [
